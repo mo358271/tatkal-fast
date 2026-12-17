@@ -13,20 +13,26 @@ body {
   font-family: Arial, sans-serif;
   background: #f2f5fa;
   margin: 0;
-  padding: 18px;
+  padding: 16px;
 }
 main {
-  max-width: 460px;
-  margin: 20px auto;
+  max-width: 480px;
+  margin: 15px auto;
   background: white;
-  padding: 22px;
+  padding: 20px;
   border-radius: 15px;
+}
+h1 { color: #12345a; }
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 12px;
 }
 input, select, button {
   box-sizing: border-box;
   width: 100%;
-  padding: 13px;
-  margin: 8px 0 15px;
+  padding: 12px;
+  margin: 7px 0;
   border-radius: 8px;
   border: 1px solid #bbb;
   font-size: 16px;
@@ -34,56 +40,108 @@ input, select, button {
 button {
   background: #12345a;
   color: white;
-  border: none;
+  border: 0;
   font-weight: bold;
 }
+.secondary { background: #526579; }
 .cancel { background: #777; }
+.panel {
+  background: #f2f5fa;
+  padding: 13px;
+  border-radius: 10px;
+  margin-top: 18px;
+}
 #countdown {
-  font-size: 25px;
+  font-size: 27px;
   font-weight: bold;
   text-align: center;
   margin: 18px 0;
 }
+.small { font-size: 13px; color: #555; }
 </style>
 </head>
 
 <body>
 <main>
 <h1>🚆 Tatkal Fast</h1>
-<p>Flexible booking scheduler</p>
+<p>IRCTC booking assistant</p>
+
+<h3>Journey details</h3>
 
 <label>Train number</label>
 <input id="train" value="12863">
 
-<label>From</label>
+<label>From station</label>
 <input id="from" value="Howrah">
 
-<label>To</label>
+<label>To station</label>
 <input id="to" value="SMVT Bengaluru">
 
-<label>Class</label>
-<select id="class">
+<label>Travel class</label>
+<select id="travelClass">
 <option>3A</option>
 <option>2A</option>
+<option>1A</option>
 <option>SL</option>
 <option>CC</option>
 </select>
 
 <label>Number of passengers</label>
-<input id="passengers" type="number" min="1" max="6" value="4">
+<input id="passengers" type="number"
+min="1" max="6" value="4">
+
+<div class="panel">
+<h3>Booking scheduler</h3>
 
 <label>Booking date</label>
 <input id="bookingDate" type="date">
 
-<label>Booking time (Hour / Minute / AM-PM)</label>
-<input id="bookingTime" type="time" value="09:59" step="60">
+<label>Hour</label>
+<select id="hour"></select>
+
+<label>Minute</label>
+<select id="minute"></select>
+
+<label>AM / PM</label>
+<select id="ampm">
+<option>AM</option>
+<option>PM</option>
+</select>
 
 <div id="countdown">Not scheduled</div>
-<p id="status">Ready to schedule.</p>
 
-<button onclick="scheduleBooking()">Schedule booking</button>
-<button class="cancel" onclick="cancelBooking()">Cancel schedule</button>
-<button onclick="openIRCTC()">Open IRCTC now</button>
+<button onclick="scheduleBooking()">
+Schedule booking
+</button>
+
+<button class="cancel" onclick="cancelBooking()">
+Cancel schedule
+</button>
+</div>
+
+<div class="panel">
+<h3>Secure IRCTC login assistance</h3>
+
+<p>Keep your IRCTC credentials in Apple's Passwords
+or iCloud Keychain. Do not enter them into this app.</p>
+
+<p class="small">
+On your iPhone, enable Settings → General →
+AutoFill & Passwords → AutoFill Passwords and Passkeys.
+</p>
+
+<button class="secondary" onclick="openIRCTC()">
+Open IRCTC login / booking
+</button>
+
+<p class="small">
+Select English manually if the language popup appears.
+Use Password AutoFill on the official IRCTC login page.
+Complete CAPTCHA and OTP yourself.
+</p>
+</div>
+
+<p id="status">Ready.</p>
 </main>
 
 <script>
@@ -91,26 +149,51 @@ let timer = null;
 let targetTime = null;
 let launched = false;
 
+const hourSelect = document.getElementById("hour");
+const minuteSelect = document.getElementById("minute");
+
+for (let h = 1; h <= 12; h++) {
+  const option = document.createElement("option");
+  option.value = h;
+  option.textContent = String(h).padStart(2, "0");
+  if (h === 9) option.selected = true;
+  hourSelect.appendChild(option);
+}
+
+for (let m = 0; m < 60; m++) {
+  const option = document.createElement("option");
+  option.value = m;
+  option.textContent = String(m).padStart(2, "0");
+  if (m === 59) option.selected = true;
+  minuteSelect.appendChild(option);
+}
+
 function scheduleBooking() {
   cancelBooking();
 
   const date = document.getElementById("bookingDate").value;
-  const time = document.getElementById("bookingTime").value;
-
-  if (!date || !time) {
+  if (!date) {
     document.getElementById("status").textContent =
-      "Please select a date and time.";
+      "Please select a booking date.";
     return;
   }
 
+  let hour = Number(hourSelect.value);
+  const minute = Number(minuteSelect.value);
+  const period = document.getElementById("ampm").value;
+
+  if (period === "PM" && hour !== 12) hour += 12;
+  if (period === "AM" && hour === 12) hour = 0;
+
   const [year, month, day] = date.split("-").map(Number);
-  const [hour, minute] = time.split(":").map(Number);
+  targetTime = new Date(
+    year, month - 1, day, hour, minute, 0
+  );
 
-  targetTime = new Date(year, month - 1, day, hour, minute, 0);
-
-  if (isNaN(targetTime.getTime()) || targetTime <= new Date()) {
+  if (targetTime <= new Date()) {
+    targetTime = null;
     document.getElementById("status").textContent =
-      "Please select a future date and time.";
+      "Please choose a future date and time.";
     return;
   }
 
@@ -118,7 +201,7 @@ function scheduleBooking() {
   document.getElementById("status").textContent =
     "Booking launch scheduled.";
 
-  timer = setInterval(checkTime, 250);
+  timer = setInterval(checkTime, 500);
   checkTime();
 }
 
@@ -130,22 +213,27 @@ function checkTime() {
   if (remaining <= 0) {
     launched = true;
     clearInterval(timer);
-    document.getElementById("countdown").textContent = "Launching...";
+    timer = null;
+
+    document.getElementById("countdown").textContent =
+      "Launch time reached";
+
     document.getElementById("status").textContent =
       "Opening official IRCTC website.";
+
     openIRCTC();
     return;
   }
 
-  const totalSeconds = Math.floor(remaining / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+  const total = Math.floor(remaining / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
 
   document.getElementById("countdown").textContent =
-    String(hours).padStart(2,"0") + ":" +
-    String(minutes).padStart(2,"0") + ":" +
-    String(seconds).padStart(2,"0");
+    String(hours).padStart(2, "0") + ":" +
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
 }
 
 function cancelBooking() {
