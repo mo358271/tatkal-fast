@@ -2,80 +2,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12345a">
-  <title>Tatkal Fast</title>
-  <link rel="manifest" href="manifest.json">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f5fa;
-      margin: 0;
-      padding: 20px;
-    }
-    main {
-      max-width: 480px;
-      margin: 30px auto;
-      background: white;
-      padding: 24px;
-      border-radius: 14px;
-    }
-    input, select, button {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 12px;
-      margin: 8px 0;
-    }
-    button {
-      background: #12345a;
-      color: white;
-      border: 0;
-      border-radius: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12345a">
+<title>Tatkal Fast</title>
+<link rel="manifest" href="./manifest.json">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5fa;
+  margin: 0;
+  padding: 18px;
+}
+main {
+  max-width: 460px;
+  margin: 20px auto;
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+}
+input, select, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 15px;
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  font-size: 16px;
+}
+button {
+  background: #12345a;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+.cancel { background: #777; }
+#countdown {
+  font-size: 25px;
+  font-weight: bold;
+  text-align: center;
+  margin: 18px 0;
+}
+</style>
 </head>
+
 <body>
 <main>
-  <h1>🚆 Tatkal Fast</h1>
-  <p>Prepare your IRCTC Tatkal booking.</p>
-  <label>Train number</label>
-  <input id="train" value="12863">
-  <label>From</label>
-  <input id="from" value="Howrah">
-  <label>To</label>
-  <input id="to" value="SMVT Bengaluru">
-  <label>Class</label>
-  <select id="class">
-    <option>3A</option>
-    <option>2A</option>
-    <option>SL</option>
-    <option>CC</option>
-  </select>
-  <label>Passengers</label>
-  <input id="passengers" type="number" min="1" max="6" value="4">
-  <label>Start time</label>
-  <input id="start" type="time" value="09:59:55" step="1">
-  <button onclick="openIRCTC()">Open IRCTC</button>
-  <p id="status">Ready to prepare your booking.</p>
+<h1>🚆 Tatkal Fast</h1>
+<p>Flexible booking scheduler</p>
+
+<label>Train number</label>
+<input id="train" value="12863">
+
+<label>From</label>
+<input id="from" value="Howrah">
+
+<label>To</label>
+<input id="to" value="SMVT Bengaluru">
+
+<label>Class</label>
+<select id="class">
+<option>3A</option>
+<option>2A</option>
+<option>SL</option>
+<option>CC</option>
+</select>
+
+<label>Number of passengers</label>
+<input id="passengers" type="number" min="1" max="6" value="4">
+
+<label>Booking date</label>
+<input id="bookingDate" type="date">
+
+<label>Booking time (Hour / Minute / AM-PM)</label>
+<input id="bookingTime" type="time" value="09:59" step="60">
+
+<div id="countdown">Not scheduled</div>
+<p id="status">Ready to schedule.</p>
+
+<button onclick="scheduleBooking()">Schedule booking</button>
+<button class="cancel" onclick="cancelBooking()">Cancel schedule</button>
+<button onclick="openIRCTC()">Open IRCTC now</button>
 </main>
+
 <script>
-function openIRCTC() {
-  document.getElementById('status').textContent =
-    'Opening official IRCTC website...';
-  window.location.href = 'https://www.irctc.co.in/nget/train-search';
+let timer = null;
+let targetTime = null;
+let launched = false;
+
+function scheduleBooking() {
+  cancelBooking();
+
+  const date = document.getElementById("bookingDate").value;
+  const time = document.getElementById("bookingTime").value;
+
+  if (!date || !time) {
+    document.getElementById("status").textContent =
+      "Please select a date and time.";
+    return;
+  }
+
+  const [year, month, day] = date.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+
+  targetTime = new Date(year, month - 1, day, hour, minute, 0);
+
+  if (isNaN(targetTime.getTime()) || targetTime <= new Date()) {
+    document.getElementById("status").textContent =
+      "Please select a future date and time.";
+    return;
+  }
+
+  launched = false;
+  document.getElementById("status").textContent =
+    "Booking launch scheduled.";
+
+  timer = setInterval(checkTime, 250);
+  checkTime();
 }
-</script>
-  
-<script>
+
+function checkTime() {
+  if (!targetTime || launched) return;
+
+  const remaining = targetTime - new Date();
+
+  if (remaining <= 0) {
+    launched = true;
+    clearInterval(timer);
+    document.getElementById("countdown").textContent = "Launching...";
+    document.getElementById("status").textContent =
+      "Opening official IRCTC website.";
+    openIRCTC();
+    return;
+  }
+
+  const totalSeconds = Math.floor(remaining / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  document.getElementById("countdown").textContent =
+    String(hours).padStart(2,"0") + ":" +
+    String(minutes).padStart(2,"0") + ":" +
+    String(seconds).padStart(2,"0");
+}
+
+function cancelBooking() {
+  if (timer) clearInterval(timer);
+  timer = null;
+  targetTime = null;
+  launched = false;
+
+  document.getElementById("countdown").textContent =
+    "Not scheduled";
+  document.getElementById("status").textContent =
+    "Schedule cancelled.";
+}
+
+function openIRCTC() {
+  window.location.href =
+    "https://www.irctc.co.in/nget/train-search";
+}
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("Tatkal Fast ready"))
-      .catch(error => console.error("Service worker error:", error));
+    navigator.serviceWorker.register("./service-worker.js");
   });
 }
 </script>
-
 </body>
 </html>
