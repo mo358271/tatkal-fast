@@ -1,0 +1,11 @@
+
+{
+  "name": "Tatkal Fast",
+  "short_name": "Tatkal Fast",
+  "description": "IRCTC Tatkal booking assistant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#12345a"
+}
