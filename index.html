@@ -66,5 +66,16 @@ function openIRCTC() {
   window.location.href = 'https://www.irctc.co.in/nget/train-search';
 }
 </script>
+  
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Tatkal Fast ready"))
+      .catch(error => console.error("Service worker error:", error));
+  });
+}
+</script>
+
 </body>
 </html>
