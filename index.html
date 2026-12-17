@@ -152,6 +152,30 @@ let launched = false;
 const hourSelect = document.getElementById("hour");
 const minuteSelect = document.getElementById("minute");
 
+
+function setCurrentDateTime() {
+  const now = new Date();
+
+  const date = document.getElementById("bookingDate");
+  date.value =
+    now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
+
+  let hour = now.getHours();
+  document.getElementById("ampm").value =
+    hour >= 12 ? "PM" : "AM";
+
+  hour = hour % 12 || 12;
+
+  document.getElementById("hour").value = hour;
+  document.getElementById("minute").value =
+    now.getMinutes();
+}
+
+setCurrentDateTime();
+
+
 for (let h = 1; h <= 12; h++) {
   const option = document.createElement("option");
   option.value = h;
