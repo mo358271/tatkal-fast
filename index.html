@@ -1,1 +1,70 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12345a">
+  <title>Tatkal Fast</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5fa;
+      margin: 0;
+      padding: 20px;
+    }
+    main {
+      max-width: 480px;
+      margin: 30px auto;
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+    }
+    input, select, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+    }
+    button {
+      background: #12345a;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🚆 Tatkal Fast</h1>
+  <p>Prepare your IRCTC Tatkal booking.</p>
+  <label>Train number</label>
+  <input id="train" value="12863">
+  <label>From</label>
+  <input id="from" value="Howrah">
+  <label>To</label>
+  <input id="to" value="SMVT Bengaluru">
+  <label>Class</label>
+  <select id="class">
+    <option>3A</option>
+    <option>2A</option>
+    <option>SL</option>
+    <option>CC</option>
+  </select>
+  <label>Passengers</label>
+  <input id="passengers" type="number" min="1" max="6" value="4">
+  <label>Start time</label>
+  <input id="start" type="time" value="09:59:55" step="1">
+  <button onclick="openIRCTC()">Open IRCTC</button>
+  <p id="status">Ready to prepare your booking.</p>
+</main>
+<script>
+function openIRCTC() {
+  document.getElementById('status').textContent =
+    'Opening official IRCTC website...';
+  window.location.href = 'https://www.irctc.co.in/nget/train-search';
+}
+</script>
+</body>
+</html>
